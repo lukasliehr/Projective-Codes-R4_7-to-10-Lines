@@ -46,9 +46,6 @@ regular simplex with centre $0$ are the best ones. The best packing of six lines
 [Fickus, Jasper and Mixon](https://arxiv.org/abs/1707.01858). For 11 and 12 lines see
 [Cohn, Gómez-Serrano, Kryvonos, Liehr and Taylor](https://hexagonmath.org/2611.01288v1).
 
-Computer-assisted proofs of the four results in this repository are due to Lukas Liehr. The proofs
-in Lean are based on them; the texts in the folders `AnalyticArguments` describe the differences.
-
 ## Preliminaries
 
 A line through the origin is given by a unit vector $x$, and $-x$ gives the same line. A
@@ -295,26 +292,6 @@ and `optimal_10_lines` in the files
 
 The file `LeanCode/README.md` in the folder of each case lists the modules of its proof with their
 main theorems, and [LeanCode/README.md](LeanCode/README.md) describes the common libraries.
-
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| [7-Lines](7-Lines), [8-Lines](8-Lines), [9-Lines](9-Lines), [10-Lines](10-Lines) | One folder for each number of lines. |
-| [LeanCode](LeanCode) | The definitions, the checkers and the theorems that are common to all cases: 43 modules in the libraries `LinesR4`, `CAP` and `CAPNumeral`. The last two are a part of Lukas Liehr's library Lean4CAP. |
-| [lakefile.toml](lakefile.toml), [lake-manifest.json](lake-manifest.json), [lean-toolchain](lean-toolchain) | The Lean project, the revision of Mathlib and the version of Lean. |
-
-The folder of each case has the same structure:
-
-| Path | Contents |
-| --- | --- |
-| `README.md` | The theorem and its statement in Lean. |
-| `Showcase<n>.lean` | The statement of the theorem, with all definitions that it uses. It imports only Mathlib and has `sorry` in place of the proof. |
-| `Showcase<n>_WithProofs.lean` | The same statement with its proof. |
-| `comparator.json` | Comparator configuration for the theorem and its definitions. |
-| `AnalyticArguments` | The proof in mathematical language, as TeX and PDF. |
-| `LeanCode` | The Lean modules of the case. They contain the data of the certificates. |
-| `Visualization` | The figure, and the program that writes it. |
 
 ## Building
 
