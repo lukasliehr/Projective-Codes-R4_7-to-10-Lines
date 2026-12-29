@@ -1,0 +1,174 @@
+\documentclass[reqno,a4paper,11pt]{amsart}
+\addtolength{\hoffset}{-0.6cm}
+\addtolength{\textwidth}{1.2cm}
+\numberwithin{equation}{section}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amsthm, amssymb}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\hypersetup{hidelinks,pdftitle={Ten lines in four dimensions: the arguments of the proof}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\emergencystretch=3em
+\raggedbottom
+\makeatletter\@beginparpenalty=10000\makeatother
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\coh}{\operatorname{coh}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+% names of Lean, which may be broken after a dot
+\makeatletter
+\def\lean@parts#1.#2\@nil{\detokenize{#1}\ifx\relax#2\relax\else.\allowbreak\lean@parts#2\@nil\fi}
+\newcommand{\lean}[1]{{\ttfamily\lean@parts#1.\@nil}}
+\makeatother
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\formal}[1]{\par\smallskip{\raggedright\noindent\textit{Formal statement.}\ #1\par}\medskip}
+\begin{document}
+\title[Ten lines in four dimensions]{Ten lines in four dimensions:\\ the arguments of the proof}
+\date{December 2026}
+\begin{abstract}
+The best packing of ten lines through the origin of $\R^4$ is unique up to orthogonal transformations. We describe the proof that Lean verifies. If one of the ten lines is omitted, then the theorem for nine lines leaves only two possibilities for the other nine lines. In both cases the tenth line is determined. This last step needs no computation, and we give it completely.
+\end{abstract}
+\maketitle
+
+\section{The packing and the theorem}\label{sec:theorem}
+A line through the origin of $\R^4$ is given by a unit vector $x$, and $-x$ gives the same line. The angle between the lines of $x$ and $y$ is $\arccos|\ip xy|$. For a list $y=(y_0,\ldots,y_{N-1})$ of unit vectors we put
+\[
+ \coh(y)=\max_{i\ne j}|\ip{y_i}{y_j}| .
+\]
+The least angle between two of the lines is $\arccos\coh(y)$. So the angle is as large as possible when the \emph{coherence} $\coh(y)$ is as small as possible. A \emph{contact} is a pair of lines at the least angle.
+
+Let
+\[
+ c=\frac{\sqrt{13}-1}6=0.434258\ldots,\qquad 3c^2+c=1 .
+\]
+Consider the following ten unit vectors. The first four lie on the diagonals of a cube in the space of the first three coordinates,
+\begin{align*}
+ D_0&=\tfrac1{\sqrt3}(1,1,1,0),& D_1&=\tfrac1{\sqrt3}(1,-1,-1,0),\\
+ D_2&=\tfrac1{\sqrt3}(-1,1,-1,0),& D_3&=\tfrac1{\sqrt3}(-1,-1,1,0).
+\end{align*}
+The six other vectors form three pairs, one for each of the first three coordinate axes. With the standard basis $e_1,\ldots,e_4$ they are
+\[
+ A_j^{\pm}=\pm p\,e_j+h\,e_4\qquad(j=1,2,3),\qquad p=\sqrt3\,c,\quad h=\sqrt c .
+\]
+They have length one, since $p^2+h^2=3c^2+c=1$. Let
+\[
+ X=(D_0,D_1,D_2,D_3,A_1^+,A_1^-,A_2^+,A_2^-,A_3^+,A_3^-).
+\]
+The lines have the labels $0,\ldots,9$ in this order. The inner products are as follows.
+\begin{center}
+\begin{tabular}{lcr}
+\toprule
+Pair & Inner product & Number of pairs\\
+\midrule
+$D_i,D_k$ with $i\ne k$ & $-1/3$ & 6\\
+$A_j^+,A_j^-$ & $2c-1$ & 3\\
+$D_i,A_j^{\pm}$ & $c$ or $-c$ & 24\\
+$A_j^{\pm},A_k^{\pm}$ with $j\ne k$ & $c$ & 12\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $1/3<c$ and $1-2c<c$. So $X$ has coherence $c$, and the contacts are the $24+12=36$ pairs in the last two rows.
+
+\begin{theorem}\label{thm:main}
+The configuration $X$ has the following properties.
+\begin{enumerate}
+\item[(a)] No 10 lines have a greater least angle than $X$, and 10 lines have the same least angle exactly when they arise from $X$ by an orthogonal transformation and a relabelling of the lines.
+\item[(b)] The least angle of $X$ is $\arccos\frac{\sqrt{13}-1}6=64.2618766146\ldots^\circ$.
+\item[(c)] Two lines of $X$ have the least angle exactly when they form one of the $36$ pairs described above.
+\end{enumerate}
+\end{theorem}
+\formal{\lean{Lines10.optimal_10_lines} in \file{Showcase10.lean}, with the proof in \file{Showcase10_WithProofs.lean}. The same theorem in terms of inner products is \lean{LinesR4.Lines10} in \file{L10/Statement.lean}, and its proof is \lean{LinesR4.optimal10} in \file{L10/Proof.lean}. The inner products of $X$ are in \file{L10/Reference.lean}, where \lean{LinesR4.isPacking10} collects the properties of $X$.}
+
+\subsection*{The structure of the proof} Let $y=(y_0,\ldots,y_9)$ be ten unit vectors with $\coh(y)\le c$. We have to show that $y$ arises from $X$.
+\begin{enumerate}
+\item[(1)] The nine vectors $y_0,\ldots,y_8$ have coherence at most $c$. The theorem for nine lines says that they arise from $X$ without a diagonal or from $X$ without one of the six further lines (Section \ref{sec:nine}).
+\item[(2)] In both cases there is only one possible position for the tenth line, namely the position of the line that was left out (Section \ref{sec:tenth}).
+\end{enumerate}
+The theorem for nine lines contains all finite computations of the proof. The step from nine to ten lines uses only the inequalities $|\ip{y_i}{y_9}|\le c$.
+
+\section{The theorem for nine lines}\label{sec:nine}
+Let
+\begin{align*}
+ X_1&=(D_1,D_2,D_3,A_1^+,A_1^-,A_2^+,A_2^-,A_3^+,A_3^-),\\
+ X_2&=(D_0,D_1,D_2,D_3,A_1^+,A_1^-,A_2^+,A_2^-,A_3^+).
+\end{align*}
+So $X_1$ is $X$ without the line of $D_0$, and $X_2$ is $X$ without the line of $A_3^-$. We say that a list $y$ of unit vectors \emph{arises} from a list $x$ of the same length if there are an orthogonal transformation $R$ of $\R^4$, a permutation $\sigma$ of the labels and signs $\varepsilon_i\in\{1,-1\}$ with $y_i=\varepsilon_iRx_{\sigma(i)}$ for all $i$. Then the lines of $y$ are the images of the lines of $x$ under $R$, with other labels.
+
+\begin{theorem}[Nine lines]\label{thm:nine}
+Every list of nine unit vectors in $\R^4$ with coherence at most $c$ arises from $X_1$ or from $X_2$.
+\end{theorem}
+This is the main theorem for the case of nine lines. The note on nine lines, in the folder \file{9-Lines/AnalyticArguments} of this repository, contains its proof. There the Gram matrix of nine lines has one of $2038$ patterns of signs, a search with $10\,612$ boxes excludes all matrices that are not close to one of the two Gram matrices of $X_1$ and $X_2$, and a separate argument treats the neighbourhoods of these two.
+\formal{\lean{LinesR4.optimal9} in \file{L9/Proof.lean}.}
+
+\section{The tenth line}\label{sec:tenth}
+We use the relations
+\begin{equation}\label{numbers}
+ \frac p{\sqrt3}=c,\qquad p^2=1-c,\qquad h^2=c,\qquad \frac13<c<\frac12 .
+\end{equation}
+Let $v=(v_1,v_2,v_3,z)$ be a unit vector. Then $\ip{A_j^{\pm}}v=\pm pv_j+hz$. The greater one of $|pv_j+hz|$ and $|{-pv_j}+hz|$ is $p|v_j|+h|z|$. Thus
+\begin{equation}\label{axis}
+ |\ip{A_j^+}v|\le c\ \text{ and }\ |\ip{A_j^-}v|\le c\qquad\Longrightarrow\qquad p|v_j|+h|z|\le c .
+\end{equation}
+
+\begin{lemma}\label{lem:diagonal}
+Let $v$ be a unit vector with $|\ip{x}{v}|\le c$ for the nine vectors $x$ of $X_1$. Then $v=D_0$ or $v=-D_0$.
+\end{lemma}
+\begin{proof}
+All six vectors $A_j^{\pm}$ belong to $X_1$, so \eqref{axis} holds for $j=1,2,3$. Put $t=|z|/h$. Then $h|z|=h^2t=ct$, and we get $p|v_j|\le c(1-t)$. Since $c/p=1/\sqrt3$, this means
+\[
+ |v_j|\le\frac{1-t}{\sqrt3}\qquad(j=1,2,3).
+\]
+In particular $0\le t\le1$. The sum of the squares gives
+\[
+ 1=v_1^2+v_2^2+v_3^2+z^2\ \le\ (1-t)^2+ct^2,\qquad\text{that is,}\qquad t\,\bigl(2-(1+c)t\bigr)\le0 .
+\]
+The second factor is positive, because $t\le1$ and $c<1$. Hence $t=0$, so that $z=0$ and $|v_j|\le1/\sqrt3$. Since $v$ has length one, $|v_j|=1/\sqrt3$ for $j=1,2,3$. The eight vectors with this property are $\pm D_0,\pm D_1,\pm D_2,\pm D_3$. The vectors $\pm D_i$ with $i\ne0$ are not possible, because $D_i$ belongs to $X_1$ and $|\ip{D_i}{\pm D_i}|=1>c$.
+\end{proof}
+\formal{\lean{LinesR4.Num.diag} and \lean{LinesR4.missing_T} in \file{L10/Extension.lean}; \lean{LinesR4.Num} contains the relations \eqref{numbers}, and \lean{LinesR4.abs_pair} is the argument for \eqref{axis}.}
+
+\begin{lemma}\label{lem:further}
+Let $v$ be a unit vector with $|\ip{x}{v}|\le c$ for the nine vectors $x$ of $X_2$. Then $v=A_3^-$ or $v=-A_3^-$.
+\end{lemma}
+\begin{proof}
+We may replace $v$ by $-v$, so we assume that $z\ge0$. The four numbers $\sqrt3\ip{D_i}v$ are
+\[
+ v_1+v_2+v_3,\quad v_1-v_2-v_3,\quad -v_1+v_2-v_3,\quad -v_1-v_2+v_3 .
+\]
+Up to a common sign, every sum $\pm v_1\pm v_2\pm v_3$ is one of them. Therefore
+\[
+ |v_1|+|v_2|+|v_3|\ \le\ \sqrt3\,c=p .
+\]
+It follows that $v_1^2+v_2^2+v_3^2\le p^2=1-c$. So $z^2\ge c$, that is, $z\ge h$, and $hz\ge h^2=c$.
+
+The vectors $A_1^{\pm}$ and $A_2^{\pm}$ belong to $X_2$. By \eqref{axis} we have $p|v_j|+hz\le c$ for $j=1,2$. Together with $hz\ge c$ this gives $v_1=v_2=0$ and $hz=c$, so $z=h$. Because $v$ has length one, $v_3^2=1-c=p^2$. Finally, $A_3^+$ belongs to $X_2$, and
+\[
+ pv_3+c=pv_3+hz=\ip{A_3^+}v\le c .
+\]
+So $v_3\le0$, hence $v_3=-p$, and $v=-p\,e_3+h\,e_4=A_3^-$.
+\end{proof}
+\formal{\lean{LinesR4.Num.axis} and \lean{LinesR4.missing_A} in \file{L10/Extension.lean}.}
+
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+Let $y=(y_0,\ldots,y_9)$ be ten unit vectors with $\coh(y)\le c$. By Theorem \ref{thm:nine} there is $\nu\in\{1,2\}$ such that $(y_0,\ldots,y_8)$ arises from $X_\nu$ with an orthogonal transformation $R$. Put $v=R^{-1}y_9$. For every vector $x$ of $X_\nu$ one of the vectors $Rx$ and $-Rx$ is among $y_0,\ldots,y_8$. Hence $|\ip xv|=|\ip{Rx}{y_9}|\le c$. By Lemma \ref{lem:diagonal} or Lemma \ref{lem:further} we get $v=\pm D_0$ if $\nu=1$, and $v=\pm A_3^-$ if $\nu=2$. This is the vector of $X$ which is missing in $X_\nu$. So $y$ arises from $X$, with the same transformation $R$.
+
+Orthogonal transformations, relabellings and changes of signs do not change the set of the absolute values of the inner products. So we have shown that $\coh(y)\le c$ implies $\coh(y)=c$. Hence $\coh(y)\ge c$ for all ten unit vectors, and equality holds exactly for the configurations that arise from $X$. Since the least angle is $\arccos\coh(y)$ and $\arccos$ is strictly decreasing on $[0,1]$, this gives (a) and (b), and (c) is the table in Section \ref{sec:theorem}.
+\end{proof}
+\formal{\lean{LinesR4.congruent_ten} and \lean{LinesR4.ten_of_nine} in \file{L10/Extension.lean}. The passage from inner products to angles is in \file{LinesR4/LeastAngle.lean}, and the decimals are in \file{LinesR4/Degrees.lean}. The proof uses only the three standard axioms of Lean (\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}).}
+
+\section{Relation to the original proof}\label{sec:relation}
+Theorem \ref{thm:main} is due to Lukas Liehr \cite{liehr}, and so is the idea of the proof above: by an argument in \cite{liehr}, a line which is omitted from $X$ is the only possible tenth line. In \cite{liehr} there is also a second proof for ten lines, which does not use the theorem for nine lines. It is a computer-assisted proof with a search of its own. We do not need it here. Best packings of small numbers of lines were studied numerically by Conway, Hardin and Sloane \cite{chs}.
+
+\begin{thebibliography}{9}
+\bibitem{chs} J. H. Conway, R. H. Hardin and N. J. A. Sloane, Packing lines, planes, etc.: packings in Grassmannian spaces, \emph{Experimental Mathematics} \textbf{5} (1996), 139--159. \href{https://arxiv.org/abs/math/0208004}{arXiv:math/0208004}.
+\bibitem{liehr} L. Liehr, Computer-assisted proofs for lines in four dimensions, unpublished, December 2026.
+\end{thebibliography}
+\end{document}

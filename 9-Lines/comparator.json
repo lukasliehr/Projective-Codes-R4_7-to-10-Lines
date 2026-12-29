@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Showcase9",
+  "solution_module": "Showcase9_WithProofs",
+  "theorem_names": [
+    "Lines9.optimal_9_lines"
+  ],
+  "definition_names": [
+    "Lines9.Point",
+    "Lines9.IsConfiguration",
+    "Lines9.lineAngle",
+    "Lines9.leastAngle",
+    "Lines9.IsContact",
+    "Lines9.Congruent",
+    "Lines9.IsMaximizer",
+    "Lines9.inDegrees",
+    "Lines9.c",
+    "Lines9.a",
+    "Lines9.p",
+    "Lines9.h",
+    "Lines9.X₁",
+    "Lines9.X₂",
+    "Lines9.contacts₁",
+    "Lines9.contacts₂"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

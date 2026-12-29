@@ -1,0 +1,95 @@
+name = "LinePackingsR4"
+version = "0.1.0"
+defaultTargets = ["Showcase7", "Showcase7_WithProofs", "Showcase8", "Showcase8_WithProofs", "Showcase9", "Showcase9_WithProofs", "Showcase10", "Showcase10_WithProofs"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "db584cd6d46c92f209a44c0f1c829460d327499d"
+
+# The linters comment on the style of the code only. Errors and the use of `sorry` are reported as always.
+[leanOptions]
+linter.all = false
+
+# LinesR4: what is the same for every number of lines. Gram matrices and congruence, the sign classes,
+# the checker of the box trees, the contact test, and the translation between inner products and angles.
+[[lean_lib]]
+name = "LinesR4"
+srcDir = "LeanCode"
+globs = ["LinesR4.+"]
+
+# CAP and CAPNumeral: modules of Lukas Liehr's library Lean4CAP. Packed natural numbers, a checker for
+# positive definite matrices of integers, computations in quadratic number fields, and the reader for long numbers.
+[[lean_lib]]
+name = "CAP"
+srcDir = "LeanCode"
+globs = ["CAP.+"]
+
+[[lean_lib]]
+name = "CAPNumeral"
+srcDir = "LeanCode"
+globs = ["CAPNumeral.+"]
+
+# 7 lines: the statement of the theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase7"
+srcDir = "7-Lines"
+
+# The same statement with its proof, which imports the libraries LinesR4 and L7.
+[[lean_lib]]
+name = "Showcase7_WithProofs"
+srcDir = "7-Lines"
+
+# The proof for 7 lines. Its data are strings and numbers in the Lean modules themselves.
+[[lean_lib]]
+name = "L7"
+srcDir = "7-Lines/LeanCode"
+globs = ["L7.+"]
+
+# 8 lines: the statement of the theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase8"
+srcDir = "8-Lines"
+
+# The same statement with its proof, which imports the libraries LinesR4 and L8.
+[[lean_lib]]
+name = "Showcase8_WithProofs"
+srcDir = "8-Lines"
+
+# The proof for 8 lines. Its data are strings and numbers in the Lean modules themselves.
+[[lean_lib]]
+name = "L8"
+srcDir = "8-Lines/LeanCode"
+globs = ["L8.+"]
+
+# 9 lines: the statement of the theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase9"
+srcDir = "9-Lines"
+
+# The same statement with its proof, which imports the libraries LinesR4 and L9.
+[[lean_lib]]
+name = "Showcase9_WithProofs"
+srcDir = "9-Lines"
+
+# The proof for 9 lines. Its data are strings and numbers in the Lean modules themselves.
+[[lean_lib]]
+name = "L9"
+srcDir = "9-Lines/LeanCode"
+globs = ["L9.+"]
+
+# 10 lines: the statement of the theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase10"
+srcDir = "10-Lines"
+
+# The same statement with its proof, which imports the libraries LinesR4, L9 and L10.
+[[lean_lib]]
+name = "Showcase10_WithProofs"
+srcDir = "10-Lines"
+
+# The proof for 10 lines, which uses the theorem for 9 lines from the library L9.
+[[lean_lib]]
+name = "L10"
+srcDir = "10-Lines/LeanCode"
+globs = ["L10.+"]

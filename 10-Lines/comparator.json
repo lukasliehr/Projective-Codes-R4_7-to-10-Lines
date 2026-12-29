@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Showcase10",
+  "solution_module": "Showcase10_WithProofs",
+  "theorem_names": [
+    "Lines10.optimal_10_lines"
+  ],
+  "definition_names": [
+    "Lines10.Point",
+    "Lines10.IsConfiguration",
+    "Lines10.lineAngle",
+    "Lines10.leastAngle",
+    "Lines10.IsContact",
+    "Lines10.Congruent",
+    "Lines10.IsUniqueMaximizer",
+    "Lines10.inDegrees",
+    "Lines10.c",
+    "Lines10.a",
+    "Lines10.p",
+    "Lines10.h",
+    "Lines10.X",
+    "Lines10.contacts"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

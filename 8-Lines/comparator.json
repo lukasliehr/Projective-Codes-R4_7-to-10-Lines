@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Showcase8",
+  "solution_module": "Showcase8_WithProofs",
+  "theorem_names": [
+    "Lines8.optimal_8_lines"
+  ],
+  "definition_names": [
+    "Lines8.Point",
+    "Lines8.IsConfiguration",
+    "Lines8.lineAngle",
+    "Lines8.leastAngle",
+    "Lines8.IsContact",
+    "Lines8.Congruent",
+    "Lines8.IsUniqueMaximizer",
+    "Lines8.inDegrees",
+    "Lines8.a",
+    "Lines8.b",
+    "Lines8.X",
+    "Lines8.contacts"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

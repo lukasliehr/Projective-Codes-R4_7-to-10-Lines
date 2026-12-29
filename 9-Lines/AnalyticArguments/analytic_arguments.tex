@@ -1,0 +1,490 @@
+\documentclass[reqno,a4paper,11pt]{amsart}
+\addtolength{\hoffset}{-0.6cm}
+\addtolength{\textwidth}{1.2cm}
+\numberwithin{equation}{section}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amsthm, amssymb}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\hypersetup{hidelinks,pdftitle={Nine lines in four dimensions: the arguments of the proof}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\emergencystretch=3em
+\raggedbottom
+\makeatletter\@beginparpenalty=10000\makeatother
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\coh}{\operatorname{coh}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+% names of Lean, which may be broken after a dot
+\makeatletter
+\def\lean@parts#1.#2\@nil{\detokenize{#1}\ifx\relax#2\relax\else.\allowbreak\lean@parts#2\@nil\fi}
+\newcommand{\lean}[1]{{\ttfamily\lean@parts#1.\@nil}}
+\makeatother
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\formal}[1]{\par\smallskip{\raggedright\noindent\textit{Formal statement.}\ #1\par}\medskip}
+\begin{document}
+\title[Nine lines in four dimensions]{Nine lines in four dimensions:\\ the arguments of the proof}
+\date{December 2026}
+\begin{abstract}
+There are exactly two best packings of nine lines through the origin of $\R^4$, and both arise from the best packing of ten lines by the omission of one line. We describe the proof that Lean verifies. A Gram matrix has one of finitely many patterns of signs, up to a relabelling of the lines and a change of the unit vectors. For a fixed pattern the absolute values of the inner products are the coordinates of a point in a cube. An inequality that uses only the rank of the Gram matrix excludes whole boxes in this cube. A contact test shows that no other packing is close to one of the two best packings. We give complete arguments for all steps that are not finite computations, say exactly what the finite computations check, and name the corresponding Lean theorems.
+\end{abstract}
+\maketitle
+
+\section{The two packings and the theorem}\label{sec:theorem}
+A line through the origin of $\R^4$ is given by a unit vector $x$, and $-x$ gives the same line. The angle between the lines of $x$ and $y$ is $\arccos|\ip xy|$. For a list $y=(y_0,\ldots,y_{N-1})$ of unit vectors we put
+\[
+ \coh(y)=\max_{i\ne j}|\ip{y_i}{y_j}| .
+\]
+The least angle between two of the lines is $\arccos\coh(y)$. So the angle is as large as possible when the \emph{coherence} $\coh(y)$ is as small as possible. A \emph{contact} is a pair of lines at the least angle.
+
+Let
+\[
+ c=\frac{\sqrt{13}-1}6=0.434258\ldots,\qquad 3c^2+c=1 .
+\]
+Consider the following ten unit vectors. The first four lie on the diagonals of a cube in the space of the first three coordinates,
+\begin{align*}
+ D_0&=\tfrac1{\sqrt3}(1,1,1,0),& D_1&=\tfrac1{\sqrt3}(1,-1,-1,0),\\
+ D_2&=\tfrac1{\sqrt3}(-1,1,-1,0),& D_3&=\tfrac1{\sqrt3}(-1,-1,1,0).
+\end{align*}
+The six other vectors form three pairs, one for each of the first three coordinate axes. With the standard basis $e_1,\ldots,e_4$ they are
+\[
+ A_j^{\pm}=\pm\sqrt3\,c\,e_j+\sqrt c\,e_4\qquad(j=1,2,3).
+\]
+They have length one, since $3c^2+c=1$. The inner products are as follows.
+\begin{center}
+\begin{tabular}{lcr}
+\toprule
+Pair & Inner product & Number of pairs\\
+\midrule
+$D_i,D_k$ with $i\ne k$ & $-1/3$ & 6\\
+$A_j^+,A_j^-$ & $2c-1$ & 3\\
+$D_i,A_j^{\pm}$ & $c$ or $-c$ & 24\\
+$A_j^{\pm},A_k^{\pm}$ with $j\ne k$ & $c$ & 12\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $1/3<c$ and $1-2c<c$. So the ten vectors have coherence $c$, and the contacts are the $36$ pairs in the last two rows. The two packings of nine lines are
+\begin{align*}
+ X_1&=(D_1,D_2,D_3,A_1^+,A_1^-,A_2^+,A_2^-,A_3^+,A_3^-),\\
+ X_2&=(D_0,D_1,D_2,D_3,A_1^+,A_1^-,A_2^+,A_2^-,A_3^+).
+\end{align*}
+In $X_1$ a diagonal is missing, and in $X_2$ one of the six further lines. The lines have the labels $0,\ldots,8$ in this order. The coherence of $X_1$ and of $X_2$ is $c$. There are $3\cdot6+12=30$ contacts in $X_1$ and $4\cdot5+8=28$ contacts in $X_2$.
+
+\begin{theorem}\label{thm:main}
+The configurations $X_1$ and $X_2$ have the following properties.
+\begin{enumerate}
+\item[(a)] No nine lines have a greater least angle than $X_1$, and none have a greater least angle than $X_2$.
+\item[(b)] $X_1$ and $X_2$ do not arise from each other by an orthogonal transformation and a relabelling of the lines.
+\item[(c)] The configurations with the greatest possible least angle are exactly those that arise from $X_1$ or from $X_2$ by an orthogonal transformation and a relabelling of the lines.
+\item[(d)] The least angle of $X_1$ and of $X_2$ is $\arccos\frac{\sqrt{13}-1}6=64.2618766146\ldots^\circ$.
+\item[(e)] Exactly the $30$ pairs of lines of $X_1$ and the $28$ pairs of lines of $X_2$ described above have the least angle.
+\end{enumerate}
+\end{theorem}
+\formal{\lean{Lines9.optimal_9_lines} in \file{Showcase9.lean}, with the proof in \file{Showcase9_WithProofs.lean}. The same theorem in terms of inner products is \lean{LinesR4.Lines9} in \file{L9/Statement.lean}, and its proof is \lean{LinesR4.optimal9} in \file{L9/Proof.lean}. The inner products of $X_1$ and $X_2$ are in \file{L9/Reference.lean}.}
+
+\subsection*{The structure of the proof} Let $y$ be any nine unit vectors with $\coh(y)\le c$. We have to show that $y$ arises from $X_1$ or $X_2$. We do not know which pairs of lines of $y$ are at the least angle, and no step of the proof makes an assumption about this.
+\begin{enumerate}
+\item[(1)] We consider only the Gram matrix $G=(\ip{y_i}{y_j})$. It determines the vectors up to an orthogonal transformation. It has the diagonal entries $1$, the other entries are between $-c$ and $c$, and its rank is at most four (Section \ref{sec:gram}).
+\item[(2)] The signs of the entries of $G$ form one of $2038$ patterns, up to a relabelling of the lines and a change of signs of the unit vectors (Section \ref{sec:signs}).
+\item[(3)] For a fixed pattern the $36$ absolute values $|G_{ij}|$ are the coordinates of a point in a cube. Since $G$ has rank at most four, one inequality with suitable parameters excludes a whole box in this cube (Section \ref{sec:box}).
+\item[(4)] The Gram matrices of $X_1$ and $X_2$ satisfy all conditions, so near these matrices no such inequality can exist. Here we use a \emph{contact test}: if at the contacts of $X_1$ or of $X_2$ the entries of $G$ are close to those of the reference in a precise sense, then $G$ is equal to the Gram matrix of the reference (Sections \ref{sec:rows} and \ref{sec:contact}).
+\item[(5)] For each pattern the cube is divided into boxes, and every box is excluded by the inequality from step (3), together with the information that the contact test does not apply. For $2006$ patterns one box is sufficient. The total number of boxes is $10\,612$ (Section \ref{sec:trees}).
+\end{enumerate}
+The steps (2), (4) and (5) contain finite checks. They are computations with natural numbers that the kernel of Lean carries out itself. No compiled program and no floating-point number is part of the proof, and the proof uses only the three standard axioms of Lean (\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}).
+
+\section{Gram matrices}\label{sec:gram}
+Let $\G$ be the set of the Gram matrices $G=(\ip{y_i}{y_j})$ of 9 unit vectors in $\R^4$ with coherence at most $c$. In other words, $G$ is a real matrix of order 9 with
+\[
+ G=yy^T\ \text{ for a real $9\times4$ matrix $y$},\qquad G_{ii}=1,\qquad |G_{ij}|\le c\quad(i\ne j).
+\]
+The rows of $y$ are the vectors. If we number the lines with a permutation $\sigma$ in another way and replace some of the unit vectors by their negatives, then $G$ becomes the matrix
+\begin{equation}\label{act}
+ G'_{ij}=\varepsilon_i\varepsilon_jG_{\sigma(i)\sigma(j)},\qquad \varepsilon_i\in\{1,-1\}.
+\end{equation}
+The change of the signs is called \emph{switching}. We say that $G$ and $G'$ are \emph{equivalent}. A matrix that is equivalent to an element of $\G$ belongs to $\G$.
+
+\begin{lemma}\label{lem:isometry}
+Let $x_i$ and $y_i$ be vectors in $\R^4$ with $\ip{x_i}{x_j}=\ip{y_i}{y_j}$ for all $i,j$. Then there is an orthogonal transformation $R$ of $\R^4$ with $Rx_i=y_i$ for all $i$.
+\end{lemma}
+\begin{proof}
+For real numbers $\alpha_i$ we have
+$\norm{\sum_i\alpha_ix_i}^2=\sum_{i,j}\alpha_i\alpha_j\ip{x_i}{x_j}=\norm{\sum_i\alpha_iy_i}^2$. In particular, $\sum_i\alpha_ix_i=0$ implies $\sum_i\alpha_iy_i=0$. So $\sum_i\alpha_ix_i\mapsto\sum_i\alpha_iy_i$ is a well-defined linear isometry between the spans of the two lists. The orthogonal complements of the spans have the same dimension. Hence the map extends to an orthogonal transformation of $\R^4$.
+\end{proof}
+
+It follows that two configurations arise from each other by an orthogonal transformation and a relabelling of the lines if and only if their Gram matrices are equivalent.
+\formal{\lean{LinesR4.Code} is the condition $G\in\G$, and \lean{LinesR4.act}, \lean{LinesR4.Same} describe \eqref{act}, in \file{LinesR4/Gram.lean}; \lean{LinesR4.exists_isometry} and \lean{LinesR4.congruent_iff} in \file{LinesR4/Congruence.lean}.}
+
+Let $G^1$ and $G^2$ be the Gram matrices of $X_1$ and $X_2$.
+\begin{lemma}\label{lem:notcongruent}
+$G^1$ and $G^2$ are not equivalent.
+\end{lemma}
+\begin{proof}
+Equivalent matrices have the same sum of the squares of their entries. By the table in Section \ref{sec:theorem} the difference of the two sums is
+\[
+ \sum_{i,j}(G^1_{ij})^2-\sum_{i,j}(G^2_{ij})^2=2\Bigl(2c^2-\frac39+(2c-1)^2\Bigr)=12c^2-8c+\frac43=\frac{16}3-12c .
+\]
+In the last step we used $3c^2=1-c$. This number is not zero, because $c<4/9$.
+\end{proof}
+The numbers $30$ and $28$ of the contacts give a second proof, since equivalent matrices have the same number of entries with the absolute value $c$.
+
+\begin{proposition}\label{prop:reduction}
+Suppose that every $G\in\G$ is equivalent to $G^1$ or to $G^2$. Then Theorem \ref{thm:main} holds.
+\end{proposition}
+\begin{proof}
+Let $y$ be nine unit vectors with $\coh(y)\le c$. Then $y$ arises from $X_1$ or $X_2$ by an orthogonal transformation and a relabelling. These operations do not change the set of the absolute values of the inner products, so $\coh(y)=c$. Hence $\coh(y)\ge c$ for all nine unit vectors, and equality holds exactly for the configurations that arise from $X_1$ or $X_2$. The function $\arccos$ is strictly decreasing on $[0,1]$. This gives (a), (c) and (d), Lemma \ref{lem:notcongruent} gives (b), and (e) is the table in Section \ref{sec:theorem}.
+\end{proof}
+\formal{\lean{LinesR4.not_congruent9} in \file{L9/Reference.lean}; \lean{LinesR4.optimal_of_unique} in \file{LinesR4/Congruence.lean}; the passage from inner products to angles is in \file{LinesR4/LeastAngle.lean}, and the decimals are in \file{LinesR4/Degrees.lean}.}
+
+\section{Sign classes}\label{sec:signs}
+A \emph{sign pattern} of $n$ lines is a symmetric array $S$ of signs $S_{ij}\in\{1,-1\}$ for $i\ne j$. A Gram matrix $G$ has the sign pattern $S$ if $S_{ij}G_{ij}\ge0$ for all $i\ne j$. If $G_{ij}=0$, both signs are allowed. So every $G$ has at least one sign pattern. Relabelling and switching act on sign patterns in the same way as in \eqref{act}, and we use the word equivalent also for sign patterns. If $G$ has the sign pattern $S$, then every pattern that is equivalent to $S$ is the pattern of a matrix that is equivalent to $G$.
+
+\begin{proposition}\label{prop:signs}
+There is an explicit list of $2038$ sign patterns of 9 lines such that every sign pattern of 9 lines is equivalent to a pattern of the list.
+\end{proposition}
+\begin{proof}
+We prove such a statement for $2,3,\ldots,9$ lines, one after the other. For two lines the list contains only the pattern with the sign $+$. Suppose that the list for $m$ lines is complete, and let $S$ be a sign pattern of $m+1$ lines. We relabel and switch the first $m$ lines so that they have a pattern of the list. If necessary, we switch the last line so that its sign with the line $0$ is $+$. Now there are $2^{m-1}$ possibilities for the signs of the last line with the lines $1,\ldots,m-1$. So we have to consider only $2^{m-1}$ extensions of every pattern in the list for $m$ lines.
+
+These extensions are a finite check. For every extension a permutation of the $m+1$ lines is stored. After this relabelling we switch the lines $1,\ldots,m$ so that all signs with the line $0$ are $+$. The check verifies that the result is a pattern of the list for $m+1$ lines.
+\end{proof}
+\begin{center}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Number of lines &2&3&4&5&6&7&8&9\\
+\midrule
+Patterns in the list &1&2&3&7&16&54&243&2038\\
+Extensions that are checked &1&2&8&24&112&512&3456&$31\,104$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The check treats all extensions of one step at the same time. For every pair of lines one natural number with $31\,104$ binary digits (in the last step) contains the signs of this pair in all extensions, one digit for each extension. The relabelling, the switching and the comparison are operations with such numbers. The proof does not need that the patterns of a list are pairwise inequivalent.
+\formal{\lean{LinesR4.Signs.check} in \file{LinesR4/SignsChecker.lean} is the check; the lists and the permutations are in \file{LinesR4/SignsData.lean} and \file{LinesR4/SignsCheck.lean}. \lean{LinesR4.Signs.step} in \file{LinesR4/SignsSound.lean} is the step from $m$ to $m+1$ lines, and \lean{LinesR4.Signs.cover9} in \file{LinesR4/Signs.lean} is Proposition \ref{prop:signs}. \lean{LinesR4.Cover.code} in \file{LinesR4/SearchClasses.lean} applies it to Gram matrices.}
+
+We number the $2038$ patterns from $0$ to $2037$, in the order of the list.
+
+\section{One inequality for a whole box}\label{sec:box}
+In this section we fix a sign pattern $S$. We measure the entries of the Gram matrix in units of approximately $c$: let
+\begin{equation}\label{scale}
+ \rho=\frac{38634164}{2^{24}}=2.30277562\ldots .
+\end{equation}
+This number satisfies $\rho c\le1$, and it is only a little smaller than $1/c$. For $G\in\G$ with the sign pattern $S$ and for $i<j$ we put
+\[
+ x_{ij}=\rho|G_{ij}|,\qquad\text{so that}\qquad 0\le x_{ij}\le1\quad\text{and}\quad \rho G_{ij}=S_{ij}x_{ij}.
+\]
+The 36 numbers $x_{ij}$ are the coordinates of a point $x$ in the unit cube $[0,1]^{36}$. We want to show that there is no such point in a given box $\prod_{i<j}[l_{ij},u_{ij}]$ in the cube.
+
+We write $\norm M$ for the Frobenius norm of a matrix, so $\norm M^2=\tr(MM^T)=\sum_{i,j}M_{ij}^2$, and $M\succeq0$ if the symmetric matrix $M$ is positive semidefinite. The following lemma contains everything that we use about the dimension four in the search.
+
+\begin{lemma}\label{lem:rank}
+Let $G=yy^T$ with a real $N\times4$ matrix $y$, let $\rho\ge0$ and $t\ge0$, and let $C\succeq0$ and $D\succeq0$ be symmetric matrices of order $N$. Then
+\begin{equation}\label{rank}
+ \norm{\rho G-tI-C}^2\ \ge\ (N-4)\,t^2
+\end{equation}
+and $\tr(D\,\rho G)\ge0$.
+\end{lemma}
+\begin{proof}
+Let $P$ be the orthogonal projection of $\R^N$ onto the orthogonal complement of the four columns of $y$. Then $Py=0$, so that $GP=0$, and $\tr P\ge N-4$. Put $A=\rho G-tI-C$. Since $\norm A^2=\norm{AP}^2+\norm{A(I-P)}^2$, we obtain
+\[
+ \norm A^2\ \ge\ \norm{AP}^2=\norm{tP+CP}^2=t^2\tr P+2t\tr(PCP)+\norm{CP}^2\ \ge\ (N-4)\,t^2 .
+\]
+The second assertion holds because the trace of the product of two positive semidefinite matrices is not negative.
+\end{proof}
+\formal{\lean{LinesR4.exists_proj} in \file{LinesR4/Projection.lean}; \lean{LinesR4.rank_ineq} and \lean{LinesR4.trace_ineq} in \file{LinesR4/RankTest.lean}.}
+
+We also allow that the point $x$ satisfies some linear inequalities $\sum_{i<j}h^r_{ij}x_{ij}\le b_r$. We need them only for a few sign patterns, and Section \ref{sec:rows} explains where they come from.
+
+\begin{proposition}\label{prop:box}
+Let $t\ge0$, $C\succeq0$, $D\succeq0$ and $\mu_r\ge0$. For $i<j$ put
+\[
+ d_{ij}=2S_{ij}(C_{ij}-D_{ij})+\sum_r\mu_rh^r_{ij},
+\]
+and let
+\[
+ \kappa=\sum_i\bigl((\rho-t-C_{ii})^2+2\rho D_{ii}\bigr)+2\sum_{i<j}C_{ij}^2+2\sum_r\mu_rb_r-5\,t^2 .
+\]
+If
+\begin{equation}\label{leaf}
+ \kappa+2\sum_{i<j}\max\bigl\{\,l_{ij}(l_{ij}-d_{ij}),\ u_{ij}(u_{ij}-d_{ij})\bigr\}\ <\ 0,
+\end{equation}
+then no $G\in\G$ with the sign pattern $S$ and with the additional inequalities has its point $x$ in the box $\prod_{i<j}[l_{ij},u_{ij}]$.
+\end{proposition}
+\begin{proof}
+For the point $x$ of such a matrix $G$ we add \eqref{rank}, twice the inequality $\tr(D\,\rho G)\ge0$, and the additional inequalities with the factors $2\mu_r$:
+\[
+ 0\ \le\ \norm{\rho G-tI-C}^2-5\,t^2+2\tr(D\,\rho G)+2\sum_r\mu_r\Bigl(b_r-\sum_{i<j}h^r_{ij}x_{ij}\Bigr).
+\]
+The entries of $\rho G$ outside of the diagonal are $S_{ij}x_{ij}$, and $S_{ij}^2=1$. So the right-hand side is equal to
+$\kappa+2\sum_{i<j}x_{ij}(x_{ij}-d_{ij})$. Every term of this sum depends on one variable only, and it is a convex function of it. Hence it is largest at one of the two ends of the interval $[l_{ij},u_{ij}]$. This contradicts \eqref{leaf}.
+\end{proof}
+
+So one choice of $t,C,D,\mu$ excludes a whole box, and the test needs only two evaluations for each of the 36 variables. This is possible because the left-hand side of \eqref{rank} contains no products of different variables.
+
+In the certificate $t$ and the $\mu_r$ are multiples of $2^{-24}$, and
+\[
+ C=2^{-24}U^TU,\qquad D=2^{-24}V^TV
+\]
+with integer matrices $U$ and $V$ with 9 columns, where $U$ has at most four and $V$ at most five rows. In particular $C$ and $D$ are positive semidefinite. The ends $l_{ij}$ and $u_{ij}$ are multiples of $1/8$. After a multiplication by $2^{48}$ the inequality \eqref{leaf} is an inequality between two integers.
+\formal{\lean{LinesR4.leaf_real} in \file{LinesR4/TreeLeaf.lean} is Proposition \ref{prop:box}. \lean{LinesR4.Tree.leafK} in \file{LinesR4/TreeChecker.lean} is the test with integers, and \lean{LinesR4.Tree.leaf_sound} in \file{LinesR4/TreeSound.lean} connects the two.}
+
+\section{The additional inequalities}\label{sec:rows}
+For three of the $2038$ sign patterns, the numbers $1915$, $1988$ and $2010$, we use additional linear inequalities for the point $x$. They have two sources.
+
+\subsection{The contact test} The following theorem is the reason why the search can come to an end although $G^1$ and $G^2$ belong to $\G$.
+
+\begin{theorem}[Contact test]\label{thm:contact}
+Let $G\in\G$. For $\nu\in\{1,2\}$ let $\mathcal C_\nu$ be the set of the contacts of $X_\nu$, and let $\sigma_e\in\{1,-1\}$ be the signs with $G^\nu_e=\sigma_ec$ for $e\in\mathcal C_\nu$. If
+\[
+ \sum_{e\in\mathcal C_\nu}(c-\sigma_eG_e)\ \le\ \tau_\nu,\qquad \tau_1=\frac8{25},\quad\tau_2=\frac4{25},
+\]
+then $G=G^\nu$.
+\end{theorem}
+All terms of the sum are nonnegative, since $|G_e|\le c$. The theorem says nothing about the entries of $G$ at the other pairs. It is important that they do not appear in the assumption, because at these pairs $G$ could be far away from $G^\nu$ in the search. We prove the theorem in Section \ref{sec:contact}.
+
+Suppose that a sign pattern $S$ agrees with the signs $\sigma_e$ at all contacts $e\in\mathcal C_\nu$, after a relabelling $\pi$ and a switching: line $i$ of the pattern corresponds to line $\pi(i)$ of $X_\nu$. Let $E$ be the set of the pairs of lines of the pattern that correspond to the contacts. If $G$ has the sign pattern $S$, then $\sigma_eG_e$ becomes $|G_{ij}|$. So there are two cases. If $\sum_{ij\in E}(c-|G_{ij}|)\le\tau_\nu$, then $G$ is equivalent to $G^\nu$ by Theorem \ref{thm:contact}. Otherwise $\sum_{ij\in E}|G_{ij}|<|E|c-\tau_\nu$. We multiply by $\rho$ and use $\rho c\le1$. Then
+\begin{equation}\label{contactrow}
+ \sum_{ij\in E}x_{ij}\ \le\ |E|-\rho\tau_\nu .
+\end{equation}
+In the check the right-hand side is replaced by the next larger multiple of $2^{-24}$. The search uses three inequalities of this kind, one for $X_1$ and two for $X_2$.
+\begin{center}
+\begin{tabular}{@{}rcll@{}}
+\toprule
+Pattern & Packing & $\pi(0),\ldots,\pi(8)$ & Pairs that are not in $E$\\
+\midrule
+1988 & $X_1$ & $3,4,5,6,7,8,0,1,2$ & $01,23,45,67,68,78$\\
+2010 & $X_2$ & $0,1,2,3,5,4,6,7,8$ & $01,02,03,12,13,23,45,67$\\
+2010 & $X_2$ & $4,6,7,5,1,2,0,3,8$ & $03,12,45,46,47,56,57,67$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the pattern $2010$ we may use both inequalities at the same time.
+
+\subsection{The numbering of the lines} A sign pattern $S$ can have symmetries: a permutation $q$ of the lines is a symmetry of $S$ if there are signs $\varepsilon_i$ with $S_{q(i)q(j)}=\varepsilon_i\varepsilon_jS_{ij}$ for all $i\ne j$. If $G$ has the sign pattern $S$, then the equivalent matrix $\varepsilon_i\varepsilon_jG_{q(i)q(j)}$ has the sign pattern $S$, too. We use this freedom to order some of the entries.
+
+Choose a sequence of pairs $e_1,e_2,\ldots,e_m$. Among the finitely many matrices that arise from $G$ by the symmetries of $S$ there is one for which the list
+\[
+ \bigl(|G_{e_1}|,|G_{e_2}|,\ldots,|G_{e_m}|\bigr)
+\]
+is least in the lexicographic order. We replace $G$ by this matrix. Let $q$ be a symmetry that maps each of the pairs $e_1,\ldots,e_{r-1}$ to itself. The two lines of a pair may be exchanged. Then the lists for $G$ and for its image under $q$ agree at the first $r-1$ places, and so
+\begin{equation}\label{orderrow}
+ |G_{e_r}|\ \le\ |G_{q(e_r)}| ,\qquad\text{that is,}\qquad x_{e_r}\le x_{q(e_r)} .
+\end{equation}
+The search uses $13$ inequalities of this kind.
+\begin{center}
+\begin{tabular}{rll}
+\toprule
+Pattern & Sequence & Inequalities\\
+\midrule
+1915 & $02,03$ & $x_{02}\le x_{03}$, $x_{02}\le x_{12}$, $x_{02}\le x_{13}$, $x_{03}\le x_{12}$\\
+1988 & $01,23,03$ & $x_{01}\le x_{23}$, $x_{01}\le x_{45}$, $x_{23}\le x_{45}$, $x_{03}\le x_{12}$\\
+2010 & $03,45,01$ & $x_{03}\le x_{12}$, $x_{03}\le x_{45}$, $x_{03}\le x_{67}$, $x_{45}\le x_{67}$, $x_{01}\le x_{23}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The symmetries are stored, and Lean checks that they are symmetries of the sign pattern and that they fix the preceding pairs. The contact test does not depend on the numbering of the lines, so both kinds of inequalities can be used together. If the contact test applies to the relabelled matrix, then $G$ is equivalent to $G^1$ or $G^2$, and we are done.
+\formal{\lean{LinesR4.contact_row} in \file{LinesR4/SearchRows.lean} is \eqref{contactrow}; \lean{LinesR4.exists_least} and \lean{LinesR4.noOther_of} in \file{LinesR4/SearchClasses.lean} contain the argument with the least numbering. The data of the three patterns are \lean{LinesR4.cls9_1915}, \lean{LinesR4.cls9_1988}, \lean{LinesR4.cls9_2010} in \file{L9/Classes.lean}, the inequalities are in \file{L9/Parameters.lean}, and \lean{LinesR4.fits9} in \file{L9/Search.lean} checks that they agree.}
+
+\section{The search}\label{sec:trees}
+\begin{proposition}\label{prop:trees}
+Let $S$ be one of the $2038$ patterns. There is no $G\in\G$ with the sign pattern $S$ that satisfies the additional inequalities of this pattern.
+\end{proposition}
+The proof is a finite check. For every pattern a binary tree is stored. Its root is the cube $[0,1]^{36}$. At an inner node a pair $ij$ is given, and the interval of $x_{ij}$ is divided at its midpoint. The two children of the node are the two closed boxes, so they cover the box of the node. At a leaf the numbers $t$ and $\mu_r$ and the integer matrices $U$ and $V$ are given, and the inequality \eqref{leaf} is checked. By Proposition \ref{prop:box} no point of the leaf belongs to a matrix $G$. If all leaves pass the check, the cube contains no such point.
+
+For $2006$ patterns the tree is a single leaf, that is, one inequality excludes the whole cube. The other $32$ patterns are listed here. The depth of a leaf is the number of divisions that lead to it.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Pattern & Boxes & Largest depth & Inequalities\\
+\midrule
+1988 & 3242 & 38 & $1+4$\\
+2010 & 4873 & 56 & $2+5$\\
+1915 & 259 & 20 & $0+4$\\
+1987 & 74 & 12 & none\\
+2007 & 51 & 10 & none\\
+1852 & 18 & 5 & none\\
+26 further patterns & 89 & 4 & none\\
+2006 patterns without a division & 2006 & 0 & none\\
+\midrule
+All 2038 patterns & $10\,612$ & 56 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column gives the numbers of the additional inequalities: the first number counts the inequalities \eqref{contactrow} and the second number the inequalities \eqref{orderrow}. Most boxes belong to the two patterns that contain $X_1$ and $X_2$. There the search comes close to configurations that are only slightly outside of the region of the contact test.
+
+The entries of $U$ and $V$ have absolute values at most $5303$; since they are divided by $2^{12}$, they are numbers of size at most $1.3$ with an accuracy of $2^{-12}$. The parameters of a leaf were found by optimization. For a trial point $x$ of the box, consider the symmetric matrix $\hat X$ with the diagonal entries $\rho$ and the other entries $S_{ij}x_{ij}$. A good choice for $C$ is the positive part of $\hat X-tI$, and an eigenvector $v$ of $\hat X$ with a negative eigenvalue suggests $D=vv^T$. The proof does not depend on the way in which the parameters were found.
+\formal{\lean{LinesR4.Tree.treeK} in \file{LinesR4/TreeChecker.lean} is the check of a tree, and \lean{LinesR4.Tree.no_code} in \file{LinesR4/TreeSound.lean} proves that an accepted tree excludes all $G\in\G$ with its pattern and its inequalities. The trees are in the modules \file{L9/Trees0.lean} to \file{L9/Trees18.lean}. \lean{LinesR4.Tree.done9} in \file{L9/Trees.lean} says that all $2038$ trees are accepted, and \lean{LinesR4.trees9} in \file{L9/Proof.lean} is Proposition \ref{prop:trees}.}
+
+\begin{proof}[Proof of Theorem \ref{thm:main} from the contact test]
+Let $G\in\G$. By Proposition \ref{prop:signs} we may replace $G$ by an equivalent matrix with one of the $2038$ patterns, and we choose the numbering as in Section \ref{sec:rows}. By Proposition \ref{prop:trees} the matrix does not satisfy all additional inequalities of its pattern. The inequalities \eqref{orderrow} hold because of the choice of the numbering. So one of the inequalities \eqref{contactrow} is violated, and the pattern has the number $1988$ or $2010$. Then Theorem \ref{thm:contact} applies, and $G$ is equivalent to $G^1$ or to $G^2$. Now Theorem \ref{thm:main} follows from Proposition \ref{prop:reduction}.
+\end{proof}
+\formal{\lean{LinesR4.search9} in \file{L9/Search.lean} is the result of the search, \lean{LinesR4.near9} in \file{L9/Contact.lean} the contact test, and \lean{LinesR4.unique_of} in \file{LinesR4/Gram.lean} combines them.}
+
+\section{Proof of the contact test}\label{sec:contact}
+It remains to prove Theorem \ref{thm:contact}. The idea is the following. For the difference $\Delta=G-G^\nu$ we write down a quadratic form $\Phi$ which cannot be positive at $\Delta$ if $G$ satisfies the assumptions of the theorem. The reasons are the rank of $G$ and the signs of the differences at the contacts. On the other hand, $\Phi$ is positive definite as a quadratic form in $36$ free variables. So $\Delta=0$. The second statement is a finite check for each of the two packings.
+
+\subsection{A weighted rank inequality}
+Lemma \ref{lem:rank} is not sharp near the two packings. We need the following inequality, in which the matrix $Z$ describes a direction and $M$ is a weight.
+
+\begin{proposition}\label{prop:weighted}
+Let $x$ and $y$ be real $N\times4$ matrices and put $\Delta=yy^T-xx^T$. Let $M$ be a positive definite matrix and $Z$ a symmetric matrix with
+\begin{equation}\label{weights}
+ Zx=0,\qquad M\pm Z\succeq0,\qquad x^TMx\succeq I .
+\end{equation}
+Then
+\begin{equation}\label{weighted}
+ 2\tr(Z\Delta)\ \le\ \tr(M\Delta M\Delta).
+\end{equation}
+\end{proposition}
+\begin{proof}
+There is an invertible matrix $H$ with $M=H^TH$. If we replace $x,y,M,Z$ by $Hx$, $Hy$, $I$, $(H^{-1})^TZH^{-1}$, then the assumptions remain true, and both sides of \eqref{weighted} do not change. So we may assume that $M=I$.
+
+Then $I\pm Z\succeq0$ gives $Z^2\preceq I$. The matrix $K=x^Tx$ satisfies $K\succeq I$, so it is invertible, and $F=xK^{-1}x^T$ is the orthogonal projection onto the column space of $x$. It has the trace $4$. Because of $Zx=0$ we have $ZF=FZ=0$. Hence
+\begin{equation}\label{proj}
+ I-Z^2-F=(I-F)(I-Z^2)(I-F)\succeq0 .
+\end{equation}
+Let $P$ be an orthogonal projection of $\R^N$ with $Py=0$ and $\tr P\ge N-4$, and let $W=x^TPx\succeq0$. The trace of the product of \eqref{proj} with $I-P\succeq0$ is not negative. This means
+\[
+ N-\tr Z^2-4-\tr P+\tr(Z^2P)+\tr(FP)\ \ge\ 0,
+\]
+and with $\tr P\ge N-4$ we get
+\begin{equation}\label{z2}
+ \tr Z^2\ \le\ \tr(Z^2P)+\tr(FP).
+\end{equation}
+Since $K^{-1}\preceq I\preceq K$, we have $\tr(FP)=\tr(K^{-1}W)\le\tr W\le\tr(KW)$. Now consider $A=xx^T+Z-yy^T=Z-\Delta$. We have $AP=(xx^T+Z)P$ and, again because of $Zx=0$, $(xx^T+Z)^2=xKx^T+Z^2$. Therefore
+\[
+ \norm A^2\ \ge\ \norm{AP}^2=\tr\bigl(P(xKx^T+Z^2)P\bigr)=\tr(KW)+\tr(Z^2P)\ \ge\ \tr Z^2
+\]
+by \eqref{z2}. On the other hand $\norm A^2=\norm\Delta^2-2\tr(Z\Delta)+\tr Z^2$. This proves \eqref{weighted}.
+\end{proof}
+\formal{\lean{LinesR4.rank_core} (the case $M=I$) and \lean{LinesR4.weighted_rank} in \file{LinesR4/ContactRank.lean}.}
+
+\subsection{The quadratic form}
+Let $G^*=xx^T$ be the Gram matrix of $X_1$ or $X_2$, where $x$ is the $9\times4$ matrix with the vectors as rows. Let $\mathcal C$ be the set of its contacts, and let $\sigma_{ij}\in\{1,-1\}$ be the signs with $G^*_{ij}=\sigma_{ij}c$ for the contacts. Let $B$ be a real matrix with 9 rows, 5 columns and
+\[
+ B^Tx=0 .
+\]
+For a symmetric matrix $\Delta$ of order 9 with zeros on the diagonal we put
+\begin{equation}\label{defs}
+ Y=B^T\Delta B,\qquad s_e=-\sigma_e\Delta_e\quad(e\in\mathcal C),\qquad T=\sum_{e\in\mathcal C}s_e ,
+\end{equation}
+and for pairs $i<j$ and $k<l$ of columns of $B$
+\[
+ Y^{(2)}_{ij,kl}=Y_{ik}Y_{jl}-Y_{il}Y_{jk}.
+\]
+Let $\ip{P}{P'}=\tr(P^TP')$ for real matrices $P,P'$ of the same shape. We consider the quadratic form
+\begin{equation}\label{form}
+\begin{aligned}
+ \Phi(\Delta)={}&T\,\ip LY-\frac\tau2\tr(M\Delta M\Delta)-\ip\Theta{Y^{(2)}}\\
+ &-\sum_{e\in\mathcal C}s_e\ip{A_e}Y-\sum_{e,f\in\mathcal C}\Gamma_{ef}\,s_es_f
+\end{aligned}
+\end{equation}
+in the 36 variables $\Delta_{ij}$, $i<j$. Its coefficients are symmetric matrices $M$, $L$, $\Theta$, $\Gamma$ and $A_e$ of the orders 9, 5, 10, $|\mathcal C|$ and 5.
+
+\begin{proposition}\label{prop:form}
+Suppose that $M$ is positive definite, that $M\pm BLB^T\succeq0$ and $x^TMx\succeq I$, that $\Theta\succeq0$ and $A_e\succeq0$, and that all entries of $\Gamma$ are nonnegative. Let $G\in\G$ with
+\begin{equation}\label{small}
+ \sum_{e\in\mathcal C}(c-\sigma_eG_e)\ \le\ \tau .
+\end{equation}
+Then $\Phi(G-G^*)\le0$. If the quadratic form $\Phi$ is positive definite, then $G=G^*$.
+\end{proposition}
+\begin{proof}
+Let $G=yy^T$ and $\Delta=G-G^*$. For a contact we have $s_e=\sigma_eG^*_e-\sigma_eG_e=c-\sigma_eG_e$. This is not negative, since $|G_e|\le c$. So $0\le T\le\tau$ by \eqref{small}. Because of $B^Tx=0$ we have
+\[
+ Y=B^Tyy^TB-B^Txx^TB=w^Tw,\qquad w=y^TB .
+\]
+Thus $Y$ is a Gram matrix. We look at the terms of \eqref{form}.
+
+(1) Put $Z=BLB^T$. Then $Zx=0$ and $\tr(Z\Delta)=\ip LY$. Proposition \ref{prop:weighted} gives $2\ip LY\le\tr(M\Delta M\Delta)$. The right-hand side is not negative, because it is $\norm{H\Delta H^T}^2$ if $M=H^TH$. So
+\[
+ T\,\ip LY\ \le\ \frac T2\tr(M\Delta M\Delta)\ \le\ \frac\tau2\tr(M\Delta M\Delta).
+\]
+
+(2) We have $\ip\Theta{Y^{(2)}}\ge0$. For two rows $p,q$ of the $4\times5$ matrix $w$ let $\lambda^{pq}$ be the vector with the entries $\lambda^{pq}_{ij}=w_{pi}w_{qj}-w_{pj}w_{qi}$, $i<j$. The identity of Cauchy and Binet says that
+$Y^{(2)}_{ij,kl}=\tfrac12\sum_{p,q}\lambda^{pq}_{ij}\lambda^{pq}_{kl}$. So $\ip\Theta{Y^{(2)}}=\tfrac12\sum_{p,q}(\lambda^{pq})^T\Theta\lambda^{pq}\ge0$.
+
+(3) We have $\ip{A_e}Y=\sum_pw_pA_ew_p^T\ge0$, where $w_p$ are the rows of $w$, and $s_e\ge0$, $\Gamma_{ef}\ge0$. So the sums over the contacts are not negative.
+
+Together these inequalities give $\Phi(\Delta)\le0$. If $\Phi$ is positive definite, then $\Delta=0$.
+\end{proof}
+\formal{\lean{LinesR4.form_nonpos} in \file{LinesR4/ContactForm.lean}, where the sums run over all ordered pairs $(i,j)$, and \lean{LinesR4.form_pairs} in \file{LinesR4/ContactPairs.lean} for the passage to the pairs $i<j$.}
+
+The first two terms of \eqref{form} contain the information about the rank. The other terms are needed because $\Phi$ has to be positive for \emph{all} symmetric $\Delta\ne0$ with zero diagonal, also for those that do not come from vectors in $\R^4$. For example, if all $s_e$ are zero, then only $-\tfrac\tau2\tr(M\Delta M\Delta)-\ip\Theta{Y^{(2)}}$ remains. The first term is negative, and the second one can be positive, because $Y^{(2)}$ is positive semidefinite for Gram matrices $Y$ but not for all symmetric matrices $Y$.
+
+\subsection{The two certificates} We apply Proposition \ref{prop:form} with $\tau=\tau_1$ for $X_1$ and with $\tau=\tau_2$ for $X_2$. The matrices $B$ have entries in the field of $c$. Let $\gamma=6c=\sqrt{13}-1$. For $X_1$ and $X_2$ we use
+\[
+ \setlength{\arraycolsep}{2.6pt}
+ B_1=\frac18\begin{pmatrix}
+ 2\gamma&-2\gamma&-\gamma&0&0\\
+ 2\gamma&2\gamma&-\gamma&0&0\\
+ 2\gamma&0&2\gamma&0&0\\
+ 2&4&2&4&2\\
+ -2&-4&-2&4&2\\
+ 2&-4&2&-4&2\\
+ -2&4&-2&-4&2\\
+ 2&0&-4&0&-4\\
+ -2&0&4&0&-4
+ \end{pmatrix},\qquad
+ B_2=\frac18\begin{pmatrix}
+ 4&-\gamma&-\gamma&0&\gamma\\
+ 4&-\gamma&\gamma&0&-\gamma\\
+ 4&\gamma&-\gamma&0&-\gamma\\
+ 4&\gamma&\gamma&0&\gamma\\
+ 0&4&0&4&2\\
+ 0&-4&0&4&2\\
+ 0&0&4&-4&2\\
+ 0&0&-4&-4&2\\
+ 0&0&0&0&-8
+ \end{pmatrix}.
+\]
+One checks that $B_\nu^Tx=0$ for the vectors of $X_\nu$. The matrices $L$ are diagonal,
+\begin{align*}
+ L_1&=2^{-13}\diag(3833,4854,6472,8229,10972),\\
+ L_2&=2^{-14}\diag(8014,9416,9416,12816,12003).
+\end{align*}
+The other matrices have rational entries, too. They are invariant under the symmetries of the packings, and they are stored in the Lean files.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+& $X_1$ & $X_2$\\
+\midrule
+Threshold $\tau$ & $8/25$ & $4/25$\\
+Contacts & 30 & 28\\
+Common denominator of $M,L,\Theta,\Gamma,A_e$ & $2^{13}$ & $2^{14}$\\
+Largest numerator & $33\,743$ & $20\,642$\\
+Contacts $e$ with $A_e\ne0$ & 6 & 24\\
+Order of the matrix of $\Phi$ & 36 & 36\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $X_1$ the matrices $A_e$ are different from zero at the six contacts $A_j^+,A_k^-$ with $j\ne k$. For $X_2$ they are zero only at the four contacts of the diagonals with the line $A_3^+$.
+
+All numbers in the check have the form $p+q\sqrt{13}$ with integers $p,q$, after a multiplication by common denominators. The coordinates of the vectors contain further square roots, but only as factors of the four columns of $x$: we have $x=u\diag(\sqrt{\eta_1},\ldots,\sqrt{\eta_4})$, where $u$ and the $\eta_j>0$ have entries of the form above, namely $\eta=(\frac13,\frac13,\frac13,c)$. The identities $u\diag(\eta)u^T=G^*$ and $B^Tu=0$ are compared exactly. The entries of $\Gamma$ are natural numbers divided by the common denominator. The other conditions say that certain symmetric matrices are positive definite: the matrices $M\pm BLB^T$, whose mean is $M$, the matrix $u^TMu-\diag(\eta)^{-1}$ in place of $x^TMx-I$, the matrix $\Theta$, the matrices $A_e\ne0$, and the matrix of $\Phi$, which has the order 36. For these conditions we use rational numbers
+\begin{equation}\label{ends}
+ \frac{3692}{2^{10}}<\sqrt{13}<\frac{3693}{2^{10}}\qquad\text{or}\qquad\frac{59073}{2^{14}}<\sqrt{13}<\frac{59074}{2^{14}} .
+\end{equation}
+A matrix $P_0+\sqrt{13}\,P_1$ is positive definite if $P_0+rP_1$ and $P_0+r'P_1$ are positive definite for the two ends $r<\sqrt{13}<r'$ of such an interval, because it is a convex combination of the two. After a multiplication by the denominator both are integer matrices. An integer matrix $Q$ is positive definite if there are an integer $k\ge0$ and a lower triangular integer matrix $\Lambda$ such that $2^kQ-\Lambda\Lambda^T$ is strictly diagonally dominant with a positive diagonal. The matrices $\Lambda$ are part of the certificate, and the check computes the entries of $2^kQ-\Lambda\Lambda^T$ \cite{l4c}.
+
+\formal{\lean{LinesR4.LocalK.Cert.check} in \file{LinesR4/ContactChecker.lean} is the check. The two certificates and the theorems that the check accepts them are \lean{LinesR4.LocalK.check9T} in \file{L9/ContactDataT.lean} and \lean{LinesR4.LocalK.check9A} in \file{L9/ContactDataA.lean}; there $\Theta$ and $\Gamma$ have the names \texttt{D} and \texttt{C}. \lean{LinesR4.LocalK.pd_sound} in \file{LinesR4/ContactArith.lean} treats the positive definite matrices, and \lean{LinesR4.LocalK.near_of_check} in \file{LinesR4/Contact.lean} proves the contact test from an accepted certificate. \lean{LinesR4.near9} in \file{L9/Contact.lean} is Theorem \ref{thm:contact}.}
+
+\section{Relation to the original proof}\label{sec:relation}
+Theorem \ref{thm:main} and a computer-assisted proof of it are due to Lukas Liehr \cite{liehr}. The strategy described here is the strategy of this proof: the sign classes, the inequality of Section \ref{sec:box} with one test for a whole box, the additional inequalities, and a contact test for each of the two packings. The subdivision into $10\,612$ boxes is also the original one. The verified proof differs from the original one in the following points.
+\begin{itemize}
+\item The proof of Proposition \ref{prop:signs} adds one line at a time and uses stored permutations. In the original proof a program generates the classes, and an independent count of the orbits shows that the list is complete.
+\item The numbers in the boxes are shorter: the parameters of the leaves are rounded to multiples of $2^{-24}$ and the entries of $U$ and $V$ to multiples of $2^{-12}$, instead of $2^{-60}$ and $2^{-30}$.
+\item The original proof of the weighted rank inequality uses two weights and singular values. Proposition \ref{prop:weighted} has one weight, and its proof uses only traces of projections. The certificates for the contact test were computed anew with one weight and with the symmetries of the packings.
+\end{itemize}
+Best packings of small numbers of lines were studied numerically by Conway, Hardin and Sloane \cite{chs}.
+
+\begin{thebibliography}{9}
+\bibitem{chs} J. H. Conway, R. H. Hardin and N. J. A. Sloane, Packing lines, planes, etc.: packings in Grassmannian spaces, \emph{Experimental Mathematics} \textbf{5} (1996), 139--159. \href{https://arxiv.org/abs/math/0208004}{arXiv:math/0208004}.
+\bibitem{liehr} L. Liehr, Computer-assisted proofs for lines in four dimensions, unpublished, December 2026.
+\bibitem{l4c} L. Liehr, \emph{Lean4CAP}, a library for computer-assisted proofs in Lean. We use its checker for positive definite integer matrices and its reader for long numbers. The modules that we use are in the folders \file{LeanCode/CAP} and \file{LeanCode/CAPNumeral} of this repository.
+\end{thebibliography}
+\end{document}
